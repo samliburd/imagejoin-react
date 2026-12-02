@@ -4,7 +4,7 @@ import CookieBanner from './components/consent/CookieBanner';
 import Controls from './components/controls/Controls';
 import FileControls, { type CopyFeedback } from './components/filecontrols/FileControls';
 import HelpDialog from './components/help/HelpDialog';
-import { CloseIcon } from './components/icons/Icons';
+import { BoltIcon, CloseIcon, DarkModeIcon, PaletteIcon } from './components/icons/Icons';
 import ImageCanvas from './components/imagecanvas/ImageCanvas';
 import ImageList from './components/imagelist/ImageList';
 import SeoInfoSection from './components/info/SeoInfoSection';
@@ -76,6 +76,7 @@ function App() {
     const [canvasSize, setCanvasSize] = useState<CanvasSize>({ width: 0, height: 0 });
     const [customWidth, setCustomWidth] = useState<string>('');
     const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
+    const [isThemeMenuOpen, setIsThemeMenuOpen] = useState<boolean>(false);
     const [isBrutalTheme, setIsBrutalTheme] = useState<boolean>(() => {
         try {
             return localStorage.getItem(THEME_STORAGE_KEY) === 'brutal';
@@ -90,6 +91,7 @@ function App() {
 
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const themePickerRef = useRef<HTMLDivElement | null>(null);
     const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const undoClearRef = useRef<ImageItem[] | null>(null);
@@ -105,7 +107,7 @@ function App() {
         document.body.classList.toggle('theme-brutal', isBrutalTheme);
         const themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) {
-            themeMeta.setAttribute('content', isBrutalTheme ? '#f4f4f0' : '#14171c');
+            themeMeta.setAttribute('content', isBrutalTheme ? '#f4f4f0' : '#101415');
         }
         try {
             localStorage.setItem(THEME_STORAGE_KEY, isBrutalTheme ? 'brutal' : 'default');
@@ -113,6 +115,26 @@ function App() {
             // Ignore storage errors in restricted browsing modes
         }
     }, [isBrutalTheme]);
+
+    useEffect(() => {
+        if (!isThemeMenuOpen) return;
+        const handleOutside = (e: MouseEvent) => {
+            if (themePickerRef.current && !themePickerRef.current.contains(e.target as Node)) {
+                setIsThemeMenuOpen(false);
+            }
+        };
+        const handleEscape = (e: globalThis.KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setIsThemeMenuOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleOutside);
+        document.addEventListener('keydown', handleEscape);
+        return () => {
+            document.removeEventListener('mousedown', handleOutside);
+            document.removeEventListener('keydown', handleEscape);
+        };
+    }, [isThemeMenuOpen]);
 
     const discardPendingUndo = useCallback(() => {
         if (undoTimerRef.current !== null) {
@@ -557,23 +579,62 @@ function App() {
                     </p>
                 </div>
                 <div className="header-actions">
-                    <button
-                        type="button"
-                        id="themeToggleButton"
-                        className={`theme-toggle-btn${isBrutalTheme ? ' active' : ''}`}
-                        aria-pressed={isBrutalTheme}
-                        aria-label={isBrutalTheme ? 'Switch to standard dark styling' : 'Switch to Neo-Brutalist styling'}
-                        title={isBrutalTheme ? 'Switch to standard dark styling' : 'Switch to Neo-Brutalist styling'}
-                        onClick={() => setIsBrutalTheme((prev) => !prev)}
-                    >
-                        {isBrutalTheme ? 'Studio dark' : 'Neo-brutal'}
-                    </button>
+                    <div ref={themePickerRef} className={`theme-picker${isThemeMenuOpen ? ' open' : ''}`}>
+                        <div
+                            id="themePickerTray"
+                            className="theme-picker-tray"
+                            role="group"
+                            aria-label="Theme options"
+                            aria-hidden={!isThemeMenuOpen}
+                        >
+                            <button
+                                type="button"
+                                className={`theme-option-btn${!isBrutalTheme ? ' active' : ''}`}
+                                aria-label="Studio dark styling"
+                                aria-pressed={!isBrutalTheme}
+                                data-tooltip="Studio dark"
+                                tabIndex={isThemeMenuOpen ? 0 : -1}
+                                onClick={() => {
+                                    setIsBrutalTheme(false);
+                                    setIsThemeMenuOpen(false);
+                                }}
+                            >
+                                <DarkModeIcon />
+                            </button>
+                            <button
+                                type="button"
+                                className={`theme-option-btn${isBrutalTheme ? ' active' : ''}`}
+                                aria-label="Neo-Brutalist styling"
+                                aria-pressed={isBrutalTheme}
+                                data-tooltip="Neo-Brutalist"
+                                tabIndex={isThemeMenuOpen ? 0 : -1}
+                                onClick={() => {
+                                    setIsBrutalTheme(true);
+                                    setIsThemeMenuOpen(false);
+                                }}
+                            >
+                                <BoltIcon />
+                            </button>
+                        </div>
+                        <button
+                            type="button"
+                            id="themeToggleButton"
+                            className={`theme-toggle-btn${isThemeMenuOpen ? ' open' : ''}`}
+                            aria-expanded={isThemeMenuOpen}
+                            aria-controls="themePickerTray"
+                            aria-label="Choose styling theme"
+                            data-tooltip="Theme"
+                            onClick={() => setIsThemeMenuOpen((prev) => !prev)}
+                        >
+                            <PaletteIcon />
+                        </button>
+                    </div>
                     <button
                         type="button"
                         id="helpButton"
                         className="help-btn"
                         aria-label="Open help and keyboard shortcuts"
-                        title="Help & shortcuts"
+                        data-tooltip="Help & shortcuts"
                         onClick={() => {
                             setIsHelpOpen(true);
                             trackEvent({

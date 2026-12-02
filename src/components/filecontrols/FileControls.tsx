@@ -25,7 +25,12 @@ const TEST_IMAGES = [
     'testimg/06-very-long-filename-for-list-truncation-check.png',
 ];
 
-const BG_PRESETS = ['transparent', '#ffffff', '#000000', '#2f3b45'] as const;
+const BG_SWATCHES = [
+    { value: 'transparent', label: 'Transparent' },
+    { value: '#ffffff', label: 'White' },
+    { value: '#000000', label: 'Black' },
+    { value: '#2f3b45', label: 'Slate' },
+] as const;
 
 export interface CopyFeedback {
     text: string;
@@ -269,8 +274,7 @@ const FileControls = ({
             ? 'No files chosen'
             : `${images.length} ${images.length === 1 ? 'image' : 'images'} selected`;
 
-    const isPresetBg = (BG_PRESETS as readonly string[]).includes(backgroundColor);
-    const bgSelectValue = isPresetBg ? backgroundColor : 'custom';
+    const isPresetBg = BG_SWATCHES.some((swatch) => swatch.value === backgroundColor);
     const qualityPercent = Math.round(quality * 100);
     const sliderStyle = {
         '--attr-min': 10,
@@ -326,7 +330,7 @@ const FileControls = ({
                         className={`orientationButton ${orientation === 'portrait' ? 'active' : ''}`}
                         aria-label="Portrait (vertical stack)"
                         aria-pressed={orientation === 'portrait'}
-                        title="Portrait (vertical stack)"
+                        data-tooltip="Vertical stack"
                         onClick={() => handleOrientationChange('portrait')}
                     >
                         <PortraitStackIcon />
@@ -337,7 +341,7 @@ const FileControls = ({
                         className={`orientationButton ${orientation === 'landscape' ? 'active' : ''}`}
                         aria-label="Landscape (horizontal row)"
                         aria-pressed={orientation === 'landscape'}
-                        title="Landscape (horizontal row)"
+                        data-tooltip="Horizontal row"
                         onClick={() => handleOrientationChange('landscape')}
                     >
                         <LandscapeRowIcon />
@@ -348,7 +352,7 @@ const FileControls = ({
                         className={`orientationButton ${orientation === 'grid' ? 'active' : ''}`}
                         aria-label="Grid (multi-column collage)"
                         aria-pressed={orientation === 'grid'}
-                        title="Grid (multi-column collage)"
+                        data-tooltip="Multi-column grid"
                         onClick={() => handleOrientationChange('grid')}
                     >
                         <GridCollageIcon />
@@ -404,7 +408,7 @@ const FileControls = ({
                             type="button"
                             className="reset-width-btn"
                             aria-label="Reset width to Auto"
-                            title="Reset to Auto"
+                            data-tooltip="Reset to Auto"
                             onClick={resetWidthToAuto}
                         >
                             Auto
@@ -553,32 +557,35 @@ const FileControls = ({
                     </div>
 
                     <div className="selectRow">
-                        <label className="label-text" htmlFor="bgPreset">
+                        <span id="bgLabel" className="label-text">
                             Background:
-                        </label>
-                        <div className="bg-controls">
-                            <select
-                                id="bgPreset"
-                                value={bgSelectValue}
-                                onChange={(e) => {
-                                    const val = e.target.value;
-                                    const nextBg = val === 'custom' ? '#1e293b' : val;
-                                    setBackgroundColor(nextBg);
-                                    trackEvent({
-                                        event: 'option_change',
-                                        option_name: 'background',
-                                        option_value: classifyBackground(nextBg),
-                                        image_count: images.length,
-                                    });
-                                }}
+                        </span>
+                        <div className="bg-swatches" role="group" aria-labelledby="bgLabel">
+                            {BG_SWATCHES.map((swatch) => (
+                                <button
+                                    key={swatch.value}
+                                    type="button"
+                                    className={`bg-swatch${swatch.value === 'transparent' ? ' bg-swatch-transparent' : ''}${backgroundColor === swatch.value ? ' active' : ''}`}
+                                    style={swatch.value === 'transparent' ? undefined : { backgroundColor: swatch.value }}
+                                    aria-label={swatch.label}
+                                    aria-pressed={backgroundColor === swatch.value}
+                                    data-tooltip={swatch.label}
+                                    onClick={() => {
+                                        setBackgroundColor(swatch.value);
+                                        trackEvent({
+                                            event: 'option_change',
+                                            option_name: 'background',
+                                            option_value: classifyBackground(swatch.value),
+                                            image_count: images.length,
+                                        });
+                                    }}
+                                />
+                            ))}
+                            <label
+                                className={`bg-swatch bg-swatch-custom${!isPresetBg ? ' active' : ''}`}
+                                style={!isPresetBg ? { backgroundColor } : undefined}
+                                data-tooltip={!isPresetBg ? `Custom (${backgroundColor})` : 'Custom color'}
                             >
-                                <option value="transparent">Transparent</option>
-                                <option value="#ffffff">White</option>
-                                <option value="#000000">Black</option>
-                                <option value="#2f3b45">Slate</option>
-                                <option value="custom">Custom</option>
-                            </select>
-                            {bgSelectValue === 'custom' && (
                                 <input
                                     type="color"
                                     aria-label="Custom background color"
@@ -593,7 +600,7 @@ const FileControls = ({
                                         })
                                     }
                                 />
-                            )}
+                            </label>
                         </div>
                     </div>
 
@@ -681,6 +688,7 @@ const FileControls = ({
                         onClick={onCopy}
                         disabled={images.length === 0}
                         className={images.length === 0 ? 'disabled' : ''}
+                        data-tooltip="Copy to clipboard"
                         data-copied={copyFeedback.state === 'copied' ? '' : undefined}
                         data-failed={copyFeedback.state === 'failed' ? '' : undefined}
                     >

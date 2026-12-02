@@ -272,7 +272,7 @@ describe('App', () => {
     expect(JSON.stringify(window.dataLayer)).not.toContain('notes.txt');
   });
 
-  it('defaults to Studio dark theme and toggles to Neo-Brutalist styling', async () => {
+  it('defaults to Studio dark theme and toggles via the expandable theme picker', async () => {
     const user = userEvent.setup();
     localStorage.clear();
     document.body.classList.remove('theme-brutal');
@@ -281,29 +281,32 @@ describe('App', () => {
     if (!meta) {
       meta = document.createElement('meta');
       meta.setAttribute('name', 'theme-color');
-      meta.setAttribute('content', '#14171c');
+      meta.setAttribute('content', '#101415');
       document.head.appendChild(meta);
     }
 
     render(<App />);
-    const toggleBtn = screen.getByRole('button', { name: 'Switch to Neo-Brutalist styling' });
-    expect(toggleBtn).toHaveTextContent('Neo-brutal');
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
+    const toggleBtn = screen.getByRole('button', { name: 'Choose styling theme' });
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
     expect(document.body).not.toHaveClass('theme-brutal');
-    expect(meta.getAttribute('content')).toBe('#14171c');
+    expect(meta.getAttribute('content')).toBe('#101415');
 
     await user.click(toggleBtn);
-    expect(toggleBtn).toHaveTextContent('Studio dark');
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
+
+    const brutalBtn = screen.getByRole('button', { name: 'Neo-Brutalist styling' });
+    await user.click(brutalBtn);
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
     expect(document.body).toHaveClass('theme-brutal');
     expect(localStorage.getItem('ij_theme')).toBe('brutal');
     expect(meta.getAttribute('content')).toBe('#f4f4f0');
 
     await user.click(toggleBtn);
-    expect(toggleBtn).toHaveTextContent('Neo-brutal');
-    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false');
+    const studioBtn = screen.getByRole('button', { name: 'Studio dark styling' });
+    await user.click(studioBtn);
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
     expect(document.body).not.toHaveClass('theme-brutal');
     expect(localStorage.getItem('ij_theme')).toBe('default');
-    expect(meta.getAttribute('content')).toBe('#14171c');
+    expect(meta.getAttribute('content')).toBe('#101415');
   });
 });

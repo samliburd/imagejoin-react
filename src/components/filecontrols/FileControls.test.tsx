@@ -176,7 +176,7 @@ describe('FileControls', () => {
     fireEvent.change(screen.getByLabelText('Pad (px)'), { target: { value: '24' } });
     expect(setPadding).toHaveBeenCalledWith(24);
 
-    await user.selectOptions(screen.getByLabelText('Background:'), '#ffffff');
+    await user.click(screen.getByRole('button', { name: 'White' }));
     expect(setBackgroundColor).toHaveBeenCalledWith('#ffffff');
 
     await user.selectOptions(screen.getByLabelText('Format:'), 'image/png');
@@ -251,5 +251,54 @@ describe('FileControls', () => {
       originalName: 'extra.png',
       src: 'blob:upload-2',
     });
+  });
+
+  it('keeps all options and background swatches (including custom color) contained inside their parent containers', () => {
+    const { container } = renderFileControls({ orientation: 'grid' });
+
+    const fileControls = container.querySelector('#FileControls') as HTMLElement;
+    const advancedOptions = fileControls.querySelector('.advanced-options') as HTMLElement;
+    const bgRow = container.querySelector('#bgLabel')?.closest('.selectRow') as HTMLElement;
+    const bgSwatches = bgRow.querySelector('.bg-swatches') as HTMLElement;
+    const customColorInput = bgSwatches.querySelector('input[type="color"]') as HTMLInputElement;
+
+    expect(fileControls).toBeInTheDocument();
+    expect(advancedOptions).toBeInTheDocument();
+    expect(bgRow).toBeInTheDocument();
+    expect(advancedOptions.contains(bgRow)).toBe(true);
+    expect(bgRow.contains(bgSwatches)).toBe(true);
+    expect(bgSwatches.contains(customColorInput)).toBe(true);
+    expect(bgSwatches.querySelectorAll('.bg-swatch')).toHaveLength(5);
+
+    const topLevelSelectors = [
+      '#orientationButtons',
+      '#gridColumns',
+      '#customWidth',
+      '#filename',
+      '.advanced-options',
+      '#download',
+      '#copyImage',
+    ];
+    for (const selector of topLevelSelectors) {
+      const el = container.querySelector(selector);
+      expect(el).not.toBeNull();
+      expect(fileControls.contains(el)).toBe(true);
+    }
+
+    const advancedSelectors = [
+      '#sizeMode',
+      '#alignment',
+      '#gapInput',
+      '#paddingInput',
+      '.bg-swatches',
+      '.bg-swatch-custom',
+      '#exportFormat',
+      '#exportQuality',
+    ];
+    for (const selector of advancedSelectors) {
+      const el = container.querySelector(selector);
+      expect(el).not.toBeNull();
+      expect(advancedOptions.contains(el)).toBe(true);
+    }
   });
 });
