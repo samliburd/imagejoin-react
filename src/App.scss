@@ -1327,7 +1327,7 @@ button#copyImage {
   cursor: grab;
   touch-action: none;
   user-select: none;
-  overflow: hidden;
+  overflow: visible;
   position: relative;
   gap: 6px;
   transition: background-color var(--transition), box-shadow var(--transition);
@@ -1820,6 +1820,26 @@ dialog#helpDialog::backdrop {
    Neo-Brutalist Theme Override (toggled via body.theme-brutal)
    ========================================================================== */
 body.theme-brutal {
+  --md-surface: #f4f4f0;
+  --md-surface-low: #ffffff;
+  --md-surface-container: #ffffff;
+  --md-surface-high: #ffffff;
+  --md-surface-highest: #e8e8e2;
+  --md-outline: #000000;
+  --md-outline-variant: #000000;
+  --md-primary: #ffe66d;
+  --md-primary-hover: #2ecc71;
+  --md-on-primary: #000000;
+  --md-primary-container: #2ecc71;
+  --md-on-primary-container: #000000;
+  --md-secondary-container: #ffffff;
+  --md-on-secondary-container: #000000;
+  --md-tertiary: #ff6b9d;
+  --md-tertiary-hover: #ff85ae;
+  --md-on-tertiary: #000000;
+  --md-on-surface: #000000;
+  --md-on-surface-variant: #111111;
+
   --primary-bg: #f4f4f0;
   --secondary-bg: #ffffff;
   --accent: #000000;
@@ -2009,6 +2029,61 @@ body.theme-brutal {
     box-shadow: 4px 4px 0px 0px #000000;
   }
 
+  .input-wrapper,
+  .advanced-options,
+  .copy-status,
+  .empty-dropzone-icon,
+  .empty-dropzone kbd,
+  #imageList,
+  .item-action-btn,
+  .clear-all-btn {
+    border-radius: 0 !important;
+  }
+
+  .advanced-options {
+    background-color: #ffffff;
+    border: 2px solid #000000;
+  }
+
+  .empty-dropzone-icon {
+    background-color: var(--color-brutal-yellow);
+    color: #000000;
+    border: 2px solid #000000;
+    box-shadow: 3px 3px 0px 0px #000000;
+  }
+
+  .empty-dropzone kbd {
+    background-color: #ffffff;
+    color: #000000;
+    border: 2px solid #000000;
+  }
+
+  .sliderRow input[type='range'] {
+    --slider-track-radius: 0px;
+    --slider-thumb-radius: 0px;
+    --slider-track-color: #e5e5e0;
+    --slider-fill-color: var(--color-brutal-yellow);
+    --slider-thumb-color: #000000;
+
+    &::-webkit-slider-runnable-track {
+      border: 2px solid #000000;
+    }
+
+    &::-webkit-slider-thumb {
+      border: 2px solid #000000;
+      box-shadow: none;
+    }
+
+    &::-moz-range-track {
+      border: 2px solid #000000;
+    }
+
+    &::-moz-range-thumb {
+      border: 2px solid #000000;
+      box-shadow: none;
+    }
+  }
+
   input[type='text'],
   input[type='number'],
   select,
@@ -2034,8 +2109,12 @@ body.theme-brutal {
     }
   }
 
+  .bg-swatch,
+  .bg-swatch-custom input[type='color'] {
+    border-radius: 0 !important;
+  }
+
   .bg-swatch {
-    border-radius: 50% !important;
     border: 2px solid #000000 !important;
     box-shadow: 2px 2px 0px 0px #000000;
 

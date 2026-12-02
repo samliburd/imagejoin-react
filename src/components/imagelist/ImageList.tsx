@@ -54,7 +54,7 @@ function SortableImageItem({
                 type="button"
                 className={`item-action-btn up-arrow ${isFirst ? 'disabled' : ''}`}
                 aria-label={`Move ${img.originalName} up`}
-                title="Move up"
+                data-tooltip="Move up"
                 disabled={isFirst}
                 onClick={onMoveUp}
             >
@@ -79,7 +79,7 @@ function SortableImageItem({
                     type="button"
                     className="item-action-btn rotate-btn"
                     aria-label={`Rotate ${img.originalName} 90 degrees`}
-                    title="Rotate 90°"
+                    data-tooltip="Rotate 90°"
                     onClick={onRotate}
                 >
                     <RotateCwIcon />
@@ -89,7 +89,7 @@ function SortableImageItem({
                     className={`item-action-btn flip-btn ${img.flipH ? 'active' : ''}`}
                     aria-label={`Flip ${img.originalName} horizontally`}
                     aria-pressed={Boolean(img.flipH)}
-                    title="Flip horizontally"
+                    data-tooltip="Flip horizontally"
                     onClick={onFlip}
                 >
                     <FlipHorizontalIcon />
@@ -98,7 +98,7 @@ function SortableImageItem({
                     type="button"
                     className={`item-action-btn down-arrow ${isLast ? 'disabled' : ''}`}
                     aria-label={`Move ${img.originalName} down`}
-                    title="Move down"
+                    data-tooltip="Move down"
                     disabled={isLast}
                     onClick={onMoveDown}
                 >
@@ -108,7 +108,7 @@ function SortableImageItem({
                     type="button"
                     className="item-action-btn remove-btn"
                     aria-label={`Remove ${img.originalName}`}
-                    title="Remove image"
+                    data-tooltip="Remove image"
                     onClick={onRemove}
                 >
                     <CloseIcon />
