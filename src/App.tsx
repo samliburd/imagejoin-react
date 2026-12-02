@@ -78,9 +78,9 @@ function App() {
     const [isHelpOpen, setIsHelpOpen] = useState<boolean>(false);
     const [isBrutalTheme, setIsBrutalTheme] = useState<boolean>(() => {
         try {
-            return localStorage.getItem(THEME_STORAGE_KEY) !== 'default';
+            return localStorage.getItem(THEME_STORAGE_KEY) === 'brutal';
         } catch {
-            return true;
+            return false;
         }
     });
     const [isFileDragging, setIsFileDragging] = useState<boolean>(false);
@@ -105,7 +105,7 @@ function App() {
         document.body.classList.toggle('theme-brutal', isBrutalTheme);
         const themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) {
-            themeMeta.setAttribute('content', isBrutalTheme ? '#f4f4f0' : '#2f3b45');
+            themeMeta.setAttribute('content', isBrutalTheme ? '#f4f4f0' : '#14171c');
         }
         try {
             localStorage.setItem(THEME_STORAGE_KEY, isBrutalTheme ? 'brutal' : 'default');
@@ -560,13 +560,13 @@ function App() {
                     <button
                         type="button"
                         id="themeToggleButton"
-                        className={`theme-toggle-btn${!isBrutalTheme ? ' active' : ''}`}
-                        aria-pressed={!isBrutalTheme}
-                        aria-label={isBrutalTheme ? 'Switch to boring styling' : 'Take me back to Neo-Brutalist styling'}
-                        title={isBrutalTheme ? 'Switch to boring styling' : 'Take me back to Neo-Brutalist styling'}
+                        className={`theme-toggle-btn${isBrutalTheme ? ' active' : ''}`}
+                        aria-pressed={isBrutalTheme}
+                        aria-label={isBrutalTheme ? 'Switch to standard dark styling' : 'Switch to Neo-Brutalist styling'}
+                        title={isBrutalTheme ? 'Switch to standard dark styling' : 'Switch to Neo-Brutalist styling'}
                         onClick={() => setIsBrutalTheme((prev) => !prev)}
                     >
-                        {isBrutalTheme ? 'Boring styling' : 'Take me back'}
+                        {isBrutalTheme ? 'Studio dark' : 'Neo-brutal'}
                     </button>
                     <button
                         type="button"
